@@ -516,7 +516,8 @@ simple_tests = [
 
 
 @pytest.fixture
-def mock_gethostname(mocker):
+def mock_gethostname(mocker, monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     mocker.patch("socket.gethostname", return_value="ABCDEF.foo.org")
 
 

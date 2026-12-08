@@ -249,8 +249,21 @@ def test_get_new_fn_inversion():
 
 
 @pytest.fixture
-def mock_gethostname(mocker):
+def mock_gethostname(mocker, monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     mocker.patch("socket.gethostname", return_value="ABCDEFG.foo.org")
+
+
+def test_configured_host_name(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert hidpp20.configured_host_name() is None
+
+    (tmp_path / "solaar").mkdir()
+    (tmp_path / "solaar" / "host_name").write_text("")
+    assert hidpp20.configured_host_name() is None
+
+    (tmp_path / "solaar" / "host_name").write_text("Logitech Bolt receiver\n")
+    assert hidpp20.configured_host_name() == "Logitech Bolt receiver"
 
 
 @pytest.mark.parametrize(

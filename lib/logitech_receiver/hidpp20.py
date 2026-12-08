@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import socket
 import struct
 import threading
@@ -1762,6 +1763,20 @@ def feature_request(device, feature, function=0x00, *params, no_reply=False):
         )
 
 
+def configured_host_name() -> Optional[str]:
+    """Return the host name to store in devices, from the 'host_name' file in the Solaar config directory.
+
+    Options+ matches Easy-Switch slots of linked devices by host name, so a fixed name can be needed
+    when the system hostname is not what other computers know this host as.
+    Returns None if the file is missing or empty, in which case the system hostname is used."""
+    config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    try:
+        with open(os.path.join(config_home, "solaar", "host_name"), encoding="utf-8") as f:
+            return f.readline().strip() or None
+    except OSError:
+        return None
+
+
 class Hidpp20:
     # Host-side counter for SetComplete cookies (see set_configuration_complete).
     # Seeded to a non-zero random 16-bit value at import so successive sessions
@@ -2080,8 +2095,8 @@ class Hidpp20:
                         else:
                             remaining = 0
                     host_names[host] = (bool(status), name)
-            if host_names:  # update the current host's name if it doesn't match the system name
-                hostname = socket.gethostname().partition(".")[0]
+            if host_names:  # update the current host's name if it doesn't match the wanted name
+                hostname = configured_host_name() or socket.gethostname().partition(".")[0]
                 if host_names[currentHost][1] != hostname:
                     self.set_host_name(device, hostname, host_names[currentHost][1])
                     host_names[currentHost] = (host_names[currentHost][0], hostname)

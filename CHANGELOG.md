@@ -1,3 +1,10 @@
+# Unreleased
+
+* Add ~/.config/solaar/host_name to set the Easy-Switch host name stored in devices instead of the system hostname
+* Add tools/solaar_set_host_name.py to set the host name of the current Easy-Switch slot on devices
+* Add tools/solaar_remote_config.py to change a setting of the running instance without opening the receiver again
+* Add docs/easy-switch-sync.md on keeping keyboard and mouse together across Easy-Switch hosts
+
 # 1.1.20
 
 * Add Irish translation
